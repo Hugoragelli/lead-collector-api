@@ -211,17 +211,4 @@ Desenvolvido com ❤️ por Hugo Ragelli
 
 ---
 
-## 🔍 Próximos Passos
-
-- [ ] Implementar controllers separados
-- [ ] Adicionar autenticação JWT
-- [ ] Criar middleware de validação
-- [ ] Implementar paginação
-- [ ] Adicionar testes unitários
-- [ ] Documentação com Swagger
-- [ ] Rate limiting
-- [ ] Logs estruturados
-
----
-
-> **Nota:** Este projeto foi desenvolvido como estudo de Node.js, Express e MongoDB. Inclui soluções para problemas comuns de conectividade DNS com MongoDB Atlas.
+> **Nota:** Este projeto está sendo desenvolvido para resolução de um problema real de controle de leads de empresas e aproveitando para estudo de Node.js, Express e MongoDB. Inclui soluções para problemas comuns de conectividade DNS com MongoDB Atlas.
