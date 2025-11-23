@@ -1,11 +1,11 @@
 # 🎮 Sistema de Leads - Node.js & MongoDB
 
-Uma API REST moderna desenvolvida com Node.js, Express e MongoDB para gerenciamento de leads/jogadores.
+Uma API REST desenvolvida com Node.js, Express e MongoDB para gerenciamento de leads com identificação automática de estado por DDD.
 
 ## 🚀 Tecnologias Utilizadas
 
 - **Node.js** - Runtime JavaScript
-- **Express.js** - Framework web minimalista
+- **Express.js** - Framework web
 - **MongoDB Atlas** - Banco de dados NoSQL em nuvem
 - **Mongoose** - ODM para MongoDB
 - **ES6 Modules** - Sintaxe moderna de módulos
@@ -15,26 +15,45 @@ Uma API REST moderna desenvolvida com Node.js, Express e MongoDB para gerenciame
 
 - ✅ **CRUD de Leads** - Criar e listar leads
 - ✅ **Validação de dados** - Nome e telefone obrigatórios
-- ✅ **Tratamento de telefone** - Remove caracteres especiais automaticamente
+- ✅ **Tratamento inteligente de telefone** - Adiciona código do país (55) automaticamente
+- ✅ **Identificação automática de estado** - Detecta UF através do DDD
 - ✅ **Validação de telefone** - Aceita apenas números entre 10-14 dígitos
-- ✅ **Tratamento de erros** - Responses padronizados
+- ✅ **Prevenção de duplicatas** - Telefones únicos no banco de dados
+- ✅ **Rastreamento de origem** - Campo opcional para identificar fonte do lead
+- ✅ **Arquitetura em camadas** - Separação entre Controllers, Services e Models
+- ✅ **Tratamento robusto de erros** - Responses padronizados e informativos
 - ✅ **Conexão robusta** - Configuração DNS otimizada para MongoDB Atlas
 
 ## 🏗️ Arquitetura do Projeto
 
 ```
 📦 Projeto completo Node-Express/
-├── 📁 models/
-│   └── model.js          # Schema Mongoose para leads
-├── 📁 routers/
-│   └── leadsRoutes.js    # Rotas da API
 ├── 📁 controllers/
-│   └── (vazio - futuras implementações)
-├── 📄 server.js          # Servidor principal
-├── 📄 package.json       # Dependências e scripts
-├── 📄 .env               # Variáveis de ambiente
-└── 📄 README.md          # Documentação
+│   └── leadsController.js    # Controladores das rotas
+├── 📁 models/
+│   └── model.js              # Schema Mongoose para leads
+├── 📁 routers/
+│   └── leadsRoutes.js        # Definição de rotas da API
+├── 📁 services/
+│   └── leadService.js        # Lógica de negócio
+├── 📁 utils/
+│   ├── dddEstado.js          # Mapeamento DDD → Estado
+│   └── tratamentoNumero.js   # Tratamento e validação de telefone
+├── 📄 server.js              # Servidor principal
+├── 📄 package.json           # Dependências e scripts
+├── 📄 .env                   # Variáveis de ambiente
+└── 📄 README.md              # Documentação
 ```
+
+### Arquitetura em Camadas
+
+O projeto segue o padrão **MVC** (Model-View-Controller) adaptado para APIs:
+
+- **Routes** → Define os endpoints e mapeia para controllers
+- **Controllers** → Recebe requisições e delega para services
+- **Services** → Contém a lógica de negócio
+- **Models** → Define estrutura de dados (Mongoose Schema)
+- **Utils** → Funções auxiliares reutilizáveis
 
 ## ⚙️ Configuração e Instalação
 
@@ -84,9 +103,8 @@ O servidor estará disponível em: `http://localhost:3000`
 
 | Método | Endpoint | Descrição | Body |
 |--------|----------|-----------|------|
-| `GET` | `/` | Página inicial | - |
 | `GET` | `/leads` | Lista todos os leads | - |
-| `POST` | `/leads` | Cria um novo lead | `{nome, telefone}` |
+| `POST` | `/leads` | Cria um novo lead | `{nome, telefone, origem?}` |
 
 ### Exemplos de Uso
 
@@ -101,7 +119,9 @@ curl -X GET http://localhost:3000/leads
   {
     "_id": "507f1f77bcf86cd799439011",
     "nome": "João Silva",
-    "telefone": "11987654321",
+    "telefone": "5511987654321",
+    "origem": "Facebook",
+    "estado": "SP",
     "__v": 0
   }
 ]
@@ -113,7 +133,8 @@ curl -X POST http://localhost:3000/leads \
   -H "Content-Type: application/json" \
   -d '{
     "nome": "Maria Santos",
-    "telefone": "(11) 99999-8888"
+    "telefone": "(21) 99999-8888",
+    "origem": "Instagram"
   }'
 ```
 
@@ -124,13 +145,42 @@ curl -X POST http://localhost:3000/leads \
   "novoLead": {
     "_id": "507f1f77bcf86cd799439012",
     "nome": "Maria Santos",
-    "telefone": "11999998888",
+    "telefone": "5521999998888",
+    "origem": "Instagram",
+    "estado": "RJ",
     "__v": 0
   }
 }
 ```
 
 ## 🔧 Recursos Técnicos
+
+### Tratamento Inteligente de Telefone
+
+O sistema automaticamente:
+1. **Remove caracteres especiais** (parênteses, hífens, espaços)
+2. **Adiciona código do país** (55) se não estiver presente
+3. **Valida o tamanho** (10-14 dígitos)
+4. **Identifica o estado** através do DDD
+
+```javascript
+// Exemplo de tratamento
+Input:  "(21) 99999-8888"
+Output: "5521999998888"
+Estado: "RJ"
+```
+
+### Identificação Automática de Estado
+
+Mapeamento completo de todos os DDDs brasileiros para seus respectivos estados:
+
+```javascript
+// Exemplos de DDDs
+"11" → "SP"  |  "21" → "RJ"  |  "31" → "MG"
+"41" → "PR"  |  "51" → "RS"  |  "61" → "DF"
+"71" → "BA"  |  "81" → "PE"  |  "85" → "CE"
+// ... e todos os outros DDDs do Brasil
+```
 
 ### Tratamento de DNS
 O projeto inclui configuração automática de DNS público para resolver problemas de conectividade com MongoDB Atlas:
@@ -142,8 +192,9 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 ### Validações Implementadas
 - **Nome**: Campo obrigatório
-- **Telefone**: Campo obrigatório, apenas números, entre 10-14 dígitos
-- **Sanitização**: Remove caracteres especiais do telefone automaticamente
+- **Telefone**: Campo obrigatório, único, apenas números, entre 10-14 dígitos
+- **Origem**: Campo opcional para rastreamento
+- **Duplicatas**: Sistema impede cadastro de telefones duplicados
 
 ### Configurações de Timeout
 ```javascript
@@ -160,8 +211,31 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 |--------|-----------|---------------|
 | `200` | Sucesso | Operação realizada com sucesso |
 | `201` | Criado | Lead criado com sucesso |
-| `400` | Bad Request | Dados inválidos ou obrigatórios ausentes |
+| `400` | Bad Request | Dados inválidos, obrigatórios ausentes ou telefone duplicado |
 | `500` | Server Error | Erro interno do servidor |
+
+### Exemplos de Erros
+
+**Telefone duplicado:**
+```json
+{
+  "message": "Já existe um lead cadastrado com esse telefone!"
+}
+```
+
+**Campos obrigatórios faltando:**
+```json
+{
+  "message": "Nome e telefone são obrigatórios"
+}
+```
+
+**Telefone inválido:**
+```json
+{
+  "message": "O número deve possuir entre 10 e 14 números"
+}
+```
 
 ## 📊 Schema do Banco de Dados
 
@@ -170,8 +244,22 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 {
   _id: ObjectId,           // ID automático do MongoDB
   nome: String,            // Nome do lead (obrigatório)
-  telefone: String,        // Telefone limpo, só números (obrigatório)
+  telefone: String,        // Telefone com código do país (obrigatório, único)
+  origem: String,          // Fonte do lead: Facebook, Instagram, etc. (opcional)
+  estado: String,          // UF identificada pelo DDD (auto-preenchido)
   __v: Number             // Versionamento do Mongoose
+}
+```
+
+### Exemplo de documento
+```json
+{
+  "_id": "674c8a9f1234567890abcdef",
+  "nome": "Carlos Oliveira",
+  "telefone": "5511987654321",
+  "origem": "WhatsApp",
+  "estado": "SP",
+  "__v": 0
 }
 ```
 
@@ -208,6 +296,21 @@ Este projeto está sob a licença ISC.
 ## 👨‍💻 Autor
 
 Desenvolvido com ❤️ por Hugo Ragelli
+
+---
+
+## 🔍 Roadmap - Próximos Passos
+
+- [ ] Implementar endpoints de UPDATE e DELETE
+- [ ] Adicionar autenticação JWT
+- [ ] Implementar paginação nas listagens
+- [ ] Criar filtros por estado e origem
+- [ ] Adicionar testes unitários e de integração
+- [ ] Documentação com Swagger/OpenAPI
+- [ ] Rate limiting para proteção da API
+- [ ] Logs estruturados (Winston/Pino)
+- [ ] Webhooks para notificações
+- [ ] Dashboard de analytics
 
 ---
 

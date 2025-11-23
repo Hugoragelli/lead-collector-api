@@ -9,7 +9,7 @@ async function getLeadsService(){
 }
 
 async function createLeadService(data){
-    const { nome, telefone} = data;
+    const { nome, telefone, origem} = data;
     if (!nome || !telefone){
         const error = new Error('Nome e telefone são obrigatórios');
         error.statusCode = 400;
@@ -30,6 +30,7 @@ async function createLeadService(data){
         const novoLead = await lead.create({
             nome,
             telefone: numeroTratado,
+            origem: origem,
             estado
         });
 
