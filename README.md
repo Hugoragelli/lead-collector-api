@@ -13,9 +13,9 @@ Uma API REST desenvolvida com Node.js, Express e MongoDB para gerenciamento de l
 
 ## 📋 Funcionalidades
 
-- ✅ **CRUD de Leads** - Criar e listar leads
+- ✅ **CRUD de Leads** - Atualmente, apenas criar e listar leads
 - ✅ **Validação de dados** - Nome e telefone obrigatórios
-- ✅ **Tratamento inteligente de telefone** - Adiciona código do país (55) automaticamente
+- ✅ **Tratamento inteligente de telefone** - Adiciona código do país (55) automaticamente e retira caracteres não numéricos
 - ✅ **Identificação automática de estado** - Detecta UF através do DDD
 - ✅ **Validação de telefone** - Aceita apenas números entre 10-14 dígitos
 - ✅ **Prevenção de duplicatas** - Telefones únicos no banco de dados
@@ -280,18 +280,6 @@ npm run dev
 - `mongoose: ^8.20.0` - ODM MongoDB
 - `dotenv: ^17.2.3` - Variáveis de ambiente
 - `mongodb: ^7.0.0` - Driver MongoDB
-
-## 🤝 Contribuição
-
-1. Faça um fork do projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -am 'Adiciona nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
-
-## 📄 Licença
-
-Este projeto está sob a licença ISC.
 
 ## 👨‍💻 Autor
 
